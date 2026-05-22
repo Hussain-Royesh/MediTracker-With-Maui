@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MediTracker.MedicineDetailPage"
+             Title="Medicine detail">
+    <VerticalStackLayout Padding="20" Spacing="15">
+        <Label Text="Medicine detail"
+               FontSize="18"
+               FontAttributes="Bold" />
+
+        <Entry Placeholder="Medicine name"
+               Text="{Binding SelectedMedicine.Name, Mode=TwoWay}" />
+
+        <HorizontalStackLayout Spacing="10">
+            <Label Text="Taken"
+                   VerticalOptions="Center" />
+            <CheckBox IsChecked="{Binding SelectedMedicine.IsTaken, Mode=TwoWay}" />
+        </HorizontalStackLayout>
+
+        <Button Text="Mark as taken"
+                Command="{Binding MarkAsTakenCommand}"
+                CommandParameter="{Binding SelectedMedicine}" />
+
+        <Button Text="Delete"
+                Command="{Binding DeleteCommand}"
+                CommandParameter="{Binding SelectedMedicine}" />
+
+        <Button Text="Back"
+                Command="{Binding BackCommand}" />
+    </VerticalStackLayout>
+</ContentPage>
