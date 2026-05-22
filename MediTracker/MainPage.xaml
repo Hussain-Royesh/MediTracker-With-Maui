@@ -15,12 +15,13 @@
             <Label FontSize="18"
                    Padding="15"
                    HeightRequest="60"
-                   Text="Today's medications"
+                   Text="Today's medications You can Contact the Doctor Too"
                    
                    TextColor="Black"/>
 
             <Button Text="Add medicine"
                     Command="{Binding OpenAddPageCommand}" />
+            <Button Text="Contact Doctor" Clicked="Button_Clicked" HorizontalOptions="Fill"/>
 
             <CollectionView ItemsSource="{Binding Medicines}"
                             SelectionMode="None">
