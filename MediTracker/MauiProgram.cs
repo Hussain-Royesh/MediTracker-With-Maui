@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Logging;
+using MediTracker.Services;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace MediTracker
 {
@@ -15,11 +17,18 @@ namespace MediTracker
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
 
+            builder.Services.AddSingleton(new HttpClient { BaseAddress = new Uri(ApiSettings.BaseUrl) });
+            builder.Services.AddSingleton<AuthService>();
+            builder.Services.AddSingleton<MedicineService>();
+            builder.Services.AddSingleton<DoctorService>();
+
 #if DEBUG
-    		builder.Logging.AddDebug();
+            builder.Logging.AddDebug();
 #endif
 
-            return builder.Build();
+            var app = builder.Build();
+            AppServices.Initialize(app.Services);
+            return app;
         }
     }
 }

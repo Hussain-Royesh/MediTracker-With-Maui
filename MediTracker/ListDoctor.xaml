@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MediTracker.ListDoctor"
+             Title="Doctors"
+             Shell.NavBarIsVisible="False">
+    <ContentPage.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#F8FAFF" Offset="0.0" />
+            <GradientStop Color="#EEF4FF" Offset="1.0" />
+        </LinearGradientBrush>
+    </ContentPage.Background>
+
+    <ScrollView>
+        <Grid Padding="24" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="20">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Available doctors"
+                       FontSize="32"
+                       FontAttributes="Bold"
+                       TextColor="{StaticResource MidnightBlue}" />
+                <Label Text="Choose a doctor and contact them directly from the app."
+                       FontSize="13"
+                       TextColor="{StaticResource Gray600}" />
+            </VerticalStackLayout>
+
+            <ActivityIndicator Grid.Row="1"
+                               IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               Color="{StaticResource Primary}" />
+
+            <Border Grid.Row="2"
+                    Padding="18"
+                    StrokeThickness="0"
+                    BackgroundColor="White">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="22" />
+                </Border.StrokeShape>
+                <Border.Shadow>
+                    <Shadow Brush="#22000000"
+                            Offset="0,10"
+                            Radius="24"
+                            Opacity="0.18" />
+                </Border.Shadow>
+
+                <CollectionView ItemsSource="{Binding Doctors}"
+                                SelectionMode="None">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,0,0,14"
+                                    Padding="16"
+                                    Stroke="#D9E0F2"
+                                    StrokeThickness="1"
+                                    BackgroundColor="#FAFBFF">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="18" />
+                                </Border.StrokeShape>
+                                <VerticalStackLayout Spacing="8">
+                                    <HorizontalStackLayout Spacing="10">
+                                        <Frame WidthRequest="48"
+                                               HeightRequest="48"
+                                               CornerRadius="24"
+                                               BackgroundColor="{StaticResource Primary}">
+                                            <Label Text="D"
+                                                   TextColor="White"
+                                                   FontAttributes="Bold"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center" />
+                                        </Frame>
+                                        <VerticalStackLayout Spacing="2">
+                                            <Label Text="{Binding FullName}"
+                                                   FontSize="18"
+                                                   FontAttributes="Bold"
+                                                   TextColor="{StaticResource MidnightBlue}" />
+                                            <Label Text="{Binding Specialization}"
+                                                   FontSize="13"
+                                                   TextColor="{StaticResource Gray600}" />
+                                        </VerticalStackLayout>
+                                    </HorizontalStackLayout>
+
+                                    <Label Text="{Binding ClinicName}"
+                                           FontSize="13"
+                                           TextColor="{StaticResource Gray600}" />
+                                    <Label Text="{Binding AvailableDays}"
+                                           FontSize="13"
+                                           TextColor="{StaticResource Gray600}" />
+                                    <Label Text="{Binding AvailableTime}"
+                                           FontSize="13"
+                                           TextColor="{StaticResource Gray600}" />
+
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Button Text="Call"
+                                                Clicked="OnCallClicked"
+                                                CommandParameter="{Binding .}"
+                                                HorizontalOptions="FillAndExpand" />
+                                        <Button Text="WhatsApp"
+                                                Clicked="OnWhatsAppClicked"
+                                                CommandParameter="{Binding .}"
+                                                BackgroundColor="{StaticResource Gray200}"
+                                                TextColor="{StaticResource MidnightBlue}"
+                                                HorizontalOptions="FillAndExpand" />
+                                        <Button Text="Available Termain"
+                                            Clicked="OnTerminClicked"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="{StaticResource Gray200}"
+                                            TextColor="{StaticResource MidnightBlue}"
+                                            HorizontalOptions="FillAndExpand" />
+                                        
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                    <CollectionView.EmptyView>
+                        <VerticalStackLayout Padding="16"
+                                             HorizontalOptions="Center"
+                                             VerticalOptions="Center"
+                                             Spacing="8">
+                            <Label Text="No doctors available"
+                                   FontAttributes="Bold"
+                                   HorizontalOptions="Center"
+                                   TextColor="{StaticResource MidnightBlue}" />
+                            <Label Text="{Binding StatusMessage}"
+                                   FontSize="13"
+                                   HorizontalOptions="Center"
+                                   TextColor="{StaticResource Gray600}" />
+                        </VerticalStackLayout>
+                    </CollectionView.EmptyView>
+                </CollectionView>
+            </Border>
+
+            <Label Grid.Row="3"
+                   Text="{Binding StatusMessage}"
+                   FontSize="13"
+                   TextColor="{StaticResource Gray600}" />
+
+            <Button Grid.Row="4"
+                    Text="Back to Dashboard"
+                    Clicked="OnBackClicked"
+                    FontAttributes="Bold"
+                    HeightRequest="52" />
+        </Grid>
+    </ScrollView>
+</ContentPage>

@@ -11,6 +11,14 @@
         <Entry Placeholder="Medicine name"
                Text="{Binding SelectedMedicine.Name, Mode=TwoWay}" />
 
+        <Entry Placeholder="Dosage"
+               Text="{Binding SelectedMedicine.Dosage, Mode=TwoWay}" />
+
+        <Entry Placeholder="Notes"
+               Text="{Binding SelectedMedicine.Notes, Mode=TwoWay}" />
+
+        <TimePicker Time="{Binding SelectedMedicine.ReminderTime, Mode=TwoWay}" />
+
         <HorizontalStackLayout Spacing="10">
             <Label Text="Taken"
                    VerticalOptions="Center" />
@@ -19,6 +27,10 @@
 
         <Button Text="Mark as taken"
                 Command="{Binding MarkAsTakenCommand}"
+                CommandParameter="{Binding SelectedMedicine}" />
+
+        <Button Text="Save"
+                Command="{Binding SaveCommand}"
                 CommandParameter="{Binding SelectedMedicine}" />
 
         <Button Text="Delete"

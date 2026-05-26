@@ -8,9 +8,19 @@
         <VerticalStackLayout
             Padding="30,0"
             Spacing="25">
+            <Grid ColumnDefinitions="*,Auto">
+                <Image Grid.Column="0"
+                       Source="meditrackerlogo.png"
+                       Margin="20,20,0,0"
+                       BackgroundColor="Wheat" />
 
-            <Image Source="meditrackerlogo.png" Margin="20" BackgroundColor="Wheat" />
-
+                <Button Grid.Column="1"
+                        Text="Logout"
+                        Clicked="OnLogoutClicked"
+                        HorizontalOptions="End"
+                        VerticalOptions="Start"
+                        Margin="0,20,0,0" />
+            </Grid>
 
             <Label FontSize="18"
                    Padding="15"
@@ -33,6 +43,8 @@
                                 <Label Text="{Binding Name}"
                                        FontSize="18"
                                        FontAttributes="Bold" />
+                                <Label Text="{Binding Dosage}" />
+                                <Label Text="{Binding ReminderText}" />
                                 <Label Text="{Binding StatusText}" />
                                 <HorizontalStackLayout Spacing="8">
                                     <Button Text="Detail"

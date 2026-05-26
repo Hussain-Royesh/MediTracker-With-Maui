@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using MediTracker.Input;
 using MediTracker.Models;
+using MediTracker.Services;
 
 namespace MediTracker.ViewModels
 {
@@ -11,6 +12,10 @@ namespace MediTracker.ViewModels
         private static readonly MedicineViewModel instance = new();
 
         private string newMedicineName = string.Empty;
+        private string? newMedicineDosage;
+        private string? newMedicineNotes;
+        private TimeSpan? newMedicineReminderTime = TimeSpan.FromHours(8);
+        private bool newMedicineIsTaken;
         private Medicine? selectedMedicine;
 
         private MedicineViewModel()
@@ -19,6 +24,7 @@ namespace MediTracker.ViewModels
             AddCommand = new RelayCommand(AddMedicine);
             DeleteCommand = new RelayCommand(DeleteMedicine);
             MarkAsTakenCommand = new RelayCommand(MarkAsTaken);
+            SaveCommand = new RelayCommand(SaveMedicine);
             OpenAddPageCommand = new RelayCommand(async () => await Shell.Current.GoToAsync("AddMedicinePage"));
             OpenDetailPageCommand = new RelayCommand(OpenDetailPage);
             BackCommand = new RelayCommand(async () => await Shell.Current.GoToAsync(".."));
@@ -58,12 +64,107 @@ namespace MediTracker.ViewModels
             }
         }
 
+        public string? NewMedicineDosage
+        {
+            get => newMedicineDosage;
+            set
+            {
+                if (newMedicineDosage == value)
+                {
+                    return;
+                }
+
+                newMedicineDosage = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public string? NewMedicineNotes
+        {
+            get => newMedicineNotes;
+            set
+            {
+                if (newMedicineNotes == value)
+                {
+                    return;
+                }
+
+                newMedicineNotes = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public TimeSpan? NewMedicineReminderTime
+        {
+            get => newMedicineReminderTime;
+            set
+            {
+                if (newMedicineReminderTime == value)
+                {
+                    return;
+                }
+
+                newMedicineReminderTime = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public bool NewMedicineIsTaken
+        {
+            get => newMedicineIsTaken;
+            set
+            {
+                if (newMedicineIsTaken == value)
+                {
+                    return;
+                }
+
+                newMedicineIsTaken = value;
+                OnPropertyChanged();
+            }
+        }
+
         public IRelayCommand AddCommand { get; }
         public IRelayCommand DeleteCommand { get; }
         public IRelayCommand MarkAsTakenCommand { get; }
+        public IRelayCommand SaveCommand { get; }
         public IRelayCommand OpenAddPageCommand { get; }
         public IRelayCommand OpenDetailPageCommand { get; }
         public IRelayCommand BackCommand { get; }
+
+        public async Task LoadMedicinesAsync()
+        {
+            try
+            {
+                var service = AppServices.GetRequiredService<MedicineService>();
+                var medicines = await service.GetAllAsync();
+
+                Medicines.Clear();
+                foreach (var medicine in medicines)
+                {
+                    Medicines.Add(medicine);
+                }
+            }
+            catch (InvalidOperationException ex) when (ex.Message.Contains("401") || ex.Message.Contains("Unauthorized"))
+            {
+                ApiSession.Clear();
+                try
+                {
+                    SecureStorage.Remove(nameof(ApiSession.Token));
+                    SecureStorage.Remove(nameof(ApiSession.UserId));
+                    SecureStorage.Remove(nameof(ApiSession.FullName));
+                    SecureStorage.Remove(nameof(ApiSession.Email));
+                }
+                catch
+                {
+                }
+
+                if (Application.Current?.Windows.FirstOrDefault() is Window window)
+                {
+                    window.Page = new NavigationPage(new LoginPage());
+                }
+            }
+        }
 
         private async void AddMedicine()
         {
@@ -72,23 +173,32 @@ namespace MediTracker.ViewModels
                 return;
             }
 
-            Medicines.Add(new Medicine
-            {
-                Name = NewMedicineName.Trim(),
-                IsTaken = false
-            });
+            var service = AppServices.GetRequiredService<MedicineService>();
+            var created = await service.CreateAsync(
+                NewMedicineName.Trim(),
+                NewMedicineDosage?.Trim(),
+                NewMedicineNotes?.Trim(),
+                NewMedicineReminderTime,
+                NewMedicineIsTaken);
+            Medicines.Insert(0, created);
 
             NewMedicineName = string.Empty;
+            NewMedicineDosage = string.Empty;
+            NewMedicineNotes = string.Empty;
+            NewMedicineReminderTime = TimeSpan.FromHours(8);
+            NewMedicineIsTaken = false;
             await Shell.Current.GoToAsync("..");
         }
 
-        private void DeleteMedicine(object? parameter)
+        private async void DeleteMedicine(object? parameter)
         {
             if (parameter is not Medicine medicine)
             {
                 return;
             }
 
+            var service = AppServices.GetRequiredService<MedicineService>();
+            await service.DeleteAsync(medicine);
             Medicines.Remove(medicine);
 
             if (ReferenceEquals(SelectedMedicine, medicine))
@@ -97,7 +207,7 @@ namespace MediTracker.ViewModels
             }
         }
 
-        private void MarkAsTaken(object? parameter)
+        private async void MarkAsTaken(object? parameter)
         {
             if (parameter is not Medicine medicine)
             {
@@ -105,6 +215,20 @@ namespace MediTracker.ViewModels
             }
 
             medicine.IsTaken = true;
+            var service = AppServices.GetRequiredService<MedicineService>();
+            await service.UpdateAsync(medicine);
+        }
+
+        private async void SaveMedicine(object? parameter)
+        {
+            if (parameter is not Medicine medicine)
+            {
+                return;
+            }
+
+            var service = AppServices.GetRequiredService<MedicineService>();
+            await service.UpdateAsync(medicine);
+            await Shell.Current.GoToAsync("..");
         }
 
         private async void OpenDetailPage(object? parameter)
